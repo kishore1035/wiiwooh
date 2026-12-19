@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { PLAYER_COLORS, ROOM_CODE_LEN } from "@wiiwooh/shared";
 import { ControllerShell } from "./ControllerShell";
+import { isJoinValid, sanitizeRoomCode, type PlayerColor } from "./joinUtils";
 
-export type PlayerColor = (typeof PLAYER_COLORS)[number];
+export type { PlayerColor };
 
 export type JoinScreenProps = {
   initialRoomCode?: string;
@@ -26,13 +27,6 @@ const COLOR_META: Record<PlayerColor, ColorMeta> = {
 const ORDERED_COLORS: PlayerColor[] = ["sky", "orange", "green", "pink"].filter(
   (c): c is PlayerColor => (PLAYER_COLORS as readonly string[]).includes(c),
 );
-
-function sanitizeRoomCode(raw: string): string {
-  return raw
-    .toUpperCase()
-    .replace(/[^A-HJ-NP-Z]/g, "")
-    .slice(0, ROOM_CODE_LEN);
-}
 
 function ShapeGlyph({ shape, hex }: { shape: ColorMeta["shape"]; hex: string }) {
   if (shape === "circle") {
@@ -67,9 +61,7 @@ export function JoinScreen({
     selectedColor && !takenColors.includes(selectedColor) ? selectedColor : null;
 
   const trimmedName = name.trim();
-  const isCodeValid = /^[A-HJ-NP-Z]{4}$/.test(roomCode);
-  const isNameValid = trimmedName.length >= 1 && trimmedName.length <= 12;
-  const canJoin = isCodeValid && isNameValid && activeColor !== null;
+  const canJoin = isJoinValid(roomCode, name, activeColor, takenColors);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -81,10 +73,10 @@ export function JoinScreen({
     <ControllerShell title="JOIN A ROOM" step="01">
       <form
         onSubmit={handleSubmit}
-        className="grid w-full grid-cols-1 items-center gap-3 sm:grid-cols-2 sm:gap-5"
+        className="grid w-full grid-cols-1 items-center gap-2.5 sm:grid-cols-2 sm:gap-5"
       >
         {/* Left column: Room Code + Player Name */}
-        <div className="flex flex-col gap-2.5 sm:border-r sm:border-[#232842] sm:pr-5">
+        <div className="flex flex-col gap-2 sm:border-r sm:border-[#232842] sm:pr-5">
           <div>
             <label
               htmlFor="room-code-input"
@@ -103,7 +95,7 @@ export function JoinScreen({
                 maxLength={ROOM_CODE_LEN}
                 value={roomCode}
                 onChange={(e) => setRoomCode(sanitizeRoomCode(e.target.value))}
-                placeholder="W7KP"
+                placeholder="WKPA"
                 aria-label="Room Code"
                 className="sr-only"
               />
@@ -118,7 +110,7 @@ export function JoinScreen({
                   return (
                     <span
                       key={idx}
-                      className={`flex h-11 items-center justify-center rounded-xl border bg-[#121526] text-lg font-bold tracking-wider transition-colors ${
+                      className={`flex h-12 min-w-12 items-center justify-center rounded-xl border bg-[#121526] text-lg font-bold tracking-wider transition-colors ${
                         isFocused
                           ? "border-[#14D9B5] text-white"
                           : "border-[#232842] text-white"
@@ -146,7 +138,7 @@ export function JoinScreen({
               value={name}
               onChange={(e) => setName(e.target.value.slice(0, 12))}
               placeholder="Enter your name"
-              className="h-11 w-full rounded-xl border border-[#232842] bg-[#121526] px-3 text-sm font-semibold text-white placeholder:text-[#7D859E]/60 focus:border-[#5B4BFF] focus:outline-none"
+              className="h-12 w-full rounded-xl border border-[#232842] bg-[#121526] px-3 text-base font-semibold text-white placeholder:text-[#7D859E]/60 focus:border-[#5B4BFF] focus:outline-none"
             />
           </div>
 
@@ -175,12 +167,12 @@ export function JoinScreen({
                     aria-label={`${meta.label} ${color}${isTaken ? " (taken)" : ""}`}
                     aria-pressed={isSelected}
                     onClick={() => !isTaken && setSelectedColor(color)}
-                    className={`flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1.5 py-1.5 transition-all ${
+                    className={`flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-xl border-2 bg-[#121526] px-1.5 py-1.5 transition-all ${
                       isTaken
-                        ? "cursor-not-allowed border-[#232842] bg-[#121526]/60 opacity-35"
+                        ? "cursor-not-allowed border-[#232842] opacity-35"
                         : isSelected
-                          ? "border-white bg-[#1B2236] shadow-md"
-                          : "border-[#232842] bg-[#121526] hover:border-[#7D859E]/60"
+                          ? "border-white shadow-md"
+                          : "border-[#232842] hover:border-[#7D859E]/60"
                     }`}
                   >
                     <ShapeGlyph shape={meta.shape} hex={meta.hex} />
@@ -206,8 +198,11 @@ export function JoinScreen({
           </button>
 
           <p
-            className="text-[11px] font-bold tracking-wider text-[#38BDF8] uppercase"
-            style={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace' }}
+            className="text-[11px] font-bold tracking-wider uppercase"
+            style={{
+              fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+              color: activeColor ? COLOR_META[activeColor].hex : "#7D859E",
+            }}
           >
             {activeColor
               ? `${COLOR_META[activeColor].label} (${activeColor}) selected`
