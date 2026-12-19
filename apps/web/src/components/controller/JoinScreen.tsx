@@ -23,8 +23,8 @@ const COLOR_META: Record<PlayerColor, ColorMeta> = {
   pink: { label: "P4", hex: "#F472B6", shape: "square" },
 };
 
-const ORDERED_COLORS: PlayerColor[] = ["sky", "orange", "green", "pink"].filter((c): c is PlayerColor =>
-  (PLAYER_COLORS as readonly string[]).includes(c),
+const ORDERED_COLORS: PlayerColor[] = ["sky", "orange", "green", "pink"].filter(
+  (c): c is PlayerColor => (PLAYER_COLORS as readonly string[]).includes(c),
 );
 
 function sanitizeRoomCode(raw: string): string {
@@ -36,16 +36,16 @@ function sanitizeRoomCode(raw: string): string {
 
 function ShapeGlyph({ shape, hex }: { shape: ColorMeta["shape"]; hex: string }) {
   if (shape === "circle") {
-    return <span className="block size-4 rounded-full" style={{ backgroundColor: hex }} />;
+    return <span className="block size-3.5 rounded-full" style={{ backgroundColor: hex }} />;
   }
   if (shape === "square") {
     return <span className="block size-3.5 rounded-[3px]" style={{ backgroundColor: hex }} />;
   }
   if (shape === "diamond") {
-    return <span className="block size-3.5 rotate-45 rounded-[2px]" style={{ backgroundColor: hex }} />;
+    return <span className="block size-3 rotate-45 rounded-[2px]" style={{ backgroundColor: hex }} />;
   }
   return (
-    <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true">
+    <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true">
       <polygon points="8,2 15,14 1,14" fill={hex} />
     </svg>
   );
@@ -78,17 +78,17 @@ export function JoinScreen({
   };
 
   return (
-    <ControllerShell title="JOIN A ROOM" step="01" showTagline>
+    <ControllerShell title="JOIN A ROOM" step="01">
       <form
         onSubmit={handleSubmit}
-        className="grid w-full grid-cols-1 items-center gap-4 sm:grid-cols-2 sm:gap-6"
+        className="grid w-full grid-cols-1 items-center gap-3 sm:grid-cols-2 sm:gap-5"
       >
         {/* Left column: Room Code + Player Name */}
-        <div className="flex flex-col gap-3 sm:border-r sm:border-[#232842] sm:pr-6">
+        <div className="flex flex-col gap-2.5 sm:border-r sm:border-[#232842] sm:pr-5">
           <div>
             <label
               htmlFor="room-code-input"
-              className="mb-1.5 block text-[11px] font-semibold tracking-widest text-muted uppercase"
+              className="mb-1 block text-[11px] font-semibold tracking-widest text-[#7D859E] uppercase"
             >
               Room Code
             </label>
@@ -110,6 +110,7 @@ export function JoinScreen({
               <label
                 htmlFor="room-code-input"
                 className="grid cursor-text grid-cols-4 gap-2"
+                style={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace' }}
               >
                 {Array.from({ length: ROOM_CODE_LEN }).map((_, idx) => {
                   const char = roomCode[idx] ?? "";
@@ -117,13 +118,13 @@ export function JoinScreen({
                   return (
                     <span
                       key={idx}
-                      className={`flex h-12 items-center justify-center rounded-xl border bg-recess font-mono text-xl font-bold tracking-wider transition-colors ${
+                      className={`flex h-11 items-center justify-center rounded-xl border bg-[#121526] text-lg font-bold tracking-wider transition-colors ${
                         isFocused
-                          ? "border-[#14d9b5] text-white"
-                          : "border-[#232842] text-ink"
+                          ? "border-[#14D9B5] text-white"
+                          : "border-[#232842] text-white"
                       }`}
                     >
-                      {char || <span className="text-muted/30">·</span>}
+                      {char || <span className="text-[#7D859E]/40">·</span>}
                     </span>
                   );
                 })}
@@ -134,7 +135,7 @@ export function JoinScreen({
           <div>
             <label
               htmlFor="player-name-input"
-              className="mb-1.5 block text-[11px] font-semibold tracking-widest text-muted uppercase"
+              className="mb-1 block text-[11px] font-semibold tracking-widest text-[#7D859E] uppercase"
             >
               Player Name
             </label>
@@ -145,22 +146,22 @@ export function JoinScreen({
               value={name}
               onChange={(e) => setName(e.target.value.slice(0, 12))}
               placeholder="Enter your name"
-              className="h-12 w-full rounded-xl border border-[#232842] bg-recess px-3.5 text-base font-semibold text-ink placeholder:text-muted/50 focus:border-accent focus:outline-none"
+              className="h-11 w-full rounded-xl border border-[#232842] bg-[#121526] px-3 text-sm font-semibold text-white placeholder:text-[#7D859E]/60 focus:border-[#5B4BFF] focus:outline-none"
             />
           </div>
 
-          <p className="text-[11px] font-medium tracking-wider text-muted uppercase">
+          <p className="text-[11px] font-medium tracking-wider text-[#7D859E] uppercase">
             Enter the 4-letter code on the TV (no I or O)
           </p>
         </div>
 
         {/* Right column: Player Colour + Join Button */}
-        <div className="flex flex-col justify-between gap-3.5">
+        <div className="flex flex-col justify-between gap-2.5">
           <div>
-            <span className="mb-2 block text-[11px] font-semibold tracking-widest text-muted uppercase">
+            <span className="mb-1.5 block text-[11px] font-semibold tracking-widest text-[#7D859E] uppercase">
               Choose Your Player
             </span>
-            <div className="grid grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-4 gap-2">
               {ORDERED_COLORS.map((color) => {
                 const meta = COLOR_META[color];
                 const isTaken = takenColors.includes(color);
@@ -174,16 +175,19 @@ export function JoinScreen({
                     aria-label={`${meta.label} ${color}${isTaken ? " (taken)" : ""}`}
                     aria-pressed={isSelected}
                     onClick={() => !isTaken && setSelectedColor(color)}
-                    className={`flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-xl border-2 px-2 py-2 transition-all ${
+                    className={`flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1.5 py-1.5 transition-all ${
                       isTaken
-                        ? "cursor-not-allowed border-[#232842] bg-recess/60 opacity-35"
+                        ? "cursor-not-allowed border-[#232842] bg-[#121526]/60 opacity-35"
                         : isSelected
-                          ? "border-white bg-pill shadow-md"
-                          : "border-[#232842] bg-recess hover:border-muted/60"
+                          ? "border-white bg-[#1B2236] shadow-md"
+                          : "border-[#232842] bg-[#121526] hover:border-[#7D859E]/60"
                     }`}
                   >
                     <ShapeGlyph shape={meta.shape} hex={meta.hex} />
-                    <span className="font-mono text-[11px] font-bold text-ink">
+                    <span
+                      className="text-[11px] font-bold text-white"
+                      style={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace' }}
+                    >
                       {meta.label}
                     </span>
                   </button>
@@ -195,12 +199,16 @@ export function JoinScreen({
           <button
             type="submit"
             disabled={!canJoin}
-            className="min-h-12 w-full rounded-xl bg-gradient-to-b from-[#6657ff] to-[#4b3beb] px-5 py-3 text-sm font-bold tracking-wider text-white uppercase shadow-lg transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+            style={{ fontFamily: '"Plus Jakarta Sans", sans-serif' }}
+            className="min-h-12 w-full rounded-xl bg-gradient-to-b from-[#6657FF] to-[#4B3BEB] px-5 py-2.5 text-sm font-bold tracking-wider text-white uppercase shadow-lg transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
           >
             Join Room
           </button>
 
-          <p className="font-mono text-[11px] font-bold tracking-wider text-[#38bdf8] uppercase">
+          <p
+            className="text-[11px] font-bold tracking-wider text-[#38BDF8] uppercase"
+            style={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace' }}
+          >
             {activeColor
               ? `${COLOR_META[activeColor].label} (${activeColor}) selected`
               : "Select an available player"}
